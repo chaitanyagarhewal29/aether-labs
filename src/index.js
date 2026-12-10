@@ -5,32 +5,43 @@ export default {
 
     if (url.pathname === "/api/generate" && request.method === "POST") {
       try {
-        const body = await request.json();
-        const prompt = String(body.prompt || "").trim();
+        const { prompt } = await request.json();
 
-        if (!prompt || prompt.length > 2000) {
+        if (!prompt || typeof prompt !== "string" || prompt.length > 3000) {
           return Response.json(
-            { error: "Enter a prompt under 2000 characters." },
+            { error: "Please enter a valid prompt." },
             { status: 400 }
           );
         }
 
-        const result = await env.AI.run(
+        const aiResponse = await env.AI.run(
           "@cf/google/gemma-4-26b-a4b-it",
           {
             messages: [
               {
+                role: "system",
+                content: "You are AETHER LABS, a professional social media and business content creation assistant. Follow the user's instructions carefully. Produce polished, original, useful content."
+              },
+              {
                 role: "user",
                 content: prompt
               }
-            ]
+            ],
+            chat_template_kwargs: {
+              enable_thinking: false
+            },
+            max_tokens: 1000
           }
         );
 
-        return Response.json({ result });
+        return Response.json({
+          success: true,
+          result: aiResponse.response || JSON.stringify(aiResponse)
+        });
+
       } catch (error) {
         return Response.json(
-          { error: "AI generation failed. Please try again." },
+          { error: "AI service failed. Please try again later." },
           { status: 500 }
         );
       }
@@ -39,3 +50,4 @@ export default {
     return env.ASSETS.fetch(request);
   }
 };
+
