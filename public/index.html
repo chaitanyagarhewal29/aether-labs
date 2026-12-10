@@ -112,6 +112,74 @@ main {
   margin-bottom: 8px;
 }
 
+/* USAGE COUNTER */
+
+.usage-card {
+  background: #fafafa;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  padding: 17px;
+  margin-bottom: 25px;
+}
+
+.usage-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.usage-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.usage-plan {
+  font-size: 11px;
+  background: #eee;
+  padding: 6px 10px;
+  border-radius: 20px;
+  color: #555;
+  font-weight: 700;
+}
+
+.usage-count {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 11px;
+}
+
+.usage-count span {
+  color: #888;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.progress-bg {
+  width: 100%;
+  height: 8px;
+  background: #e8e8e8;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: #111;
+  border-radius: 20px;
+  transition: width .3s ease;
+}
+
+.usage-note {
+  color: #777;
+  font-size: 11px;
+  margin-top: 10px;
+}
+
+/* GENERATOR */
+
 #formTitle {
   font-size: 22px;
   margin-bottom: 7px;
@@ -162,11 +230,16 @@ textarea {
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
+  transition: .2s;
+}
+
+.generate:hover:not(:disabled) {
+  background: #333;
 }
 
 .generate:disabled {
   opacity: .55;
-  cursor: wait;
+  cursor: not-allowed;
 }
 
 .output {
@@ -266,6 +339,7 @@ footer {
     <div class="section-title">Choose Your AI Tool</div>
 
     <div class="tools">
+
       <button class="tool active" onclick="selectTool('caption',this)">
         <span class="tool-icon">✍️</span>Caption
       </button>
@@ -285,13 +359,38 @@ footer {
       <button class="tool" onclick="selectTool('ideas',this)">
         <span class="tool-icon">💡</span>Post Ideas
       </button>
+
+    </div>
+
+    <!-- DAILY USAGE COUNTER -->
+
+    <div class="usage-card">
+
+      <div class="usage-top">
+        <div class="usage-title">Daily Free Generations</div>
+        <div class="usage-plan">FREE PLAN</div>
+      </div>
+
+      <div class="usage-count" id="usageCount">
+        — <span>/ 10 remaining</span>
+      </div>
+
+      <div class="progress-bg">
+        <div class="progress-fill" id="usageProgress"></div>
+      </div>
+
+      <p class="usage-note" id="usageNote">
+        Your daily usage will appear after your first generation.
+      </p>
+
     </div>
 
     <h2 id="formTitle">Caption Generator</h2>
     <p id="formSubtitle">Create engaging social media captions.</p>
 
     <label for="topic">Topic or Business</label>
-    <input id="topic" type="text" placeholder="e.g. Streetwear brand, fitness, food">
+    <input id="topic" type="text"
+      placeholder="e.g. Streetwear brand, fitness, food">
 
     <label for="platform">Platform</label>
     <select id="platform">
@@ -313,13 +412,16 @@ footer {
     </select>
 
     <label for="details">Additional Details (Optional)</label>
-    <textarea id="details" placeholder="Describe your requirements..."></textarea>
+    <textarea id="details"
+      placeholder="Describe your requirements..."></textarea>
 
-    <button class="generate" id="generateBtn" onclick="generateContent()">
+    <button class="generate" id="generateBtn"
+      onclick="generateContent()">
       Generate Content ✨
     </button>
 
     <div class="output" id="output">
+
       <div class="output-head">
         <h3>Your AI Generated Content</h3>
         <button class="copy" onclick="copyResult()">Copy</button>
@@ -327,6 +429,7 @@ footer {
 
       <div id="result"></div>
       <div id="status"></div>
+
     </div>
 
   </section>
@@ -337,7 +440,11 @@ footer {
 </footer>
 
 <script>
+
 let currentTool = "caption";
+let remainingGenerations = null;
+
+const DAILY_LIMIT = 10;
 
 const toolInfo = {
   caption: {
@@ -363,6 +470,7 @@ const toolInfo = {
 };
 
 function selectTool(type, element) {
+
   currentTool = type;
 
   document.querySelectorAll(".tool").forEach(tool => {
@@ -380,7 +488,49 @@ function selectTool(type, element) {
   document.getElementById("output").style.display = "none";
 }
 
+function updateUsage(remaining) {
+
+  if (typeof remaining !== "number" ||
+      !Number.isFinite(remaining)) {
+    return;
+  }
+
+  remaining = Math.max(0, Math.min(DAILY_LIMIT, remaining));
+
+  remainingGenerations = remaining;
+
+  const used = DAILY_LIMIT - remaining;
+  const percentage = (used / DAILY_LIMIT) * 100;
+
+  document.getElementById("usageCount").innerHTML =
+    `${remaining} <span>/ ${DAILY_LIMIT} remaining</span>`;
+
+  document.getElementById("usageProgress").style.width =
+    percentage + "%";
+
+  const note = document.getElementById("usageNote");
+
+  if (remaining === 0) {
+    note.textContent =
+      "Daily free limit reached. Please try again tomorrow.";
+  } else {
+    note.textContent =
+      `${used} of ${DAILY_LIMIT} daily generations used.`;
+  }
+
+  const button = document.getElementById("generateBtn");
+
+  if (remaining === 0) {
+    button.disabled = true;
+    button.textContent = "Daily Limit Reached";
+  } else {
+    button.disabled = false;
+    button.textContent = "Generate Content ✨";
+  }
+}
+
 async function generateContent() {
+
   const topic = document.getElementById("topic").value.trim();
   const platform = document.getElementById("platform").value;
   const tone = document.getElementById("tone").value;
@@ -400,7 +550,7 @@ async function generateContent() {
   };
 
   const prompt =
-    `${instructions[currentTool]}
+`${instructions[currentTool]}
 
 Topic or business: ${topic}
 Platform: ${platform}
@@ -416,11 +566,13 @@ Make the content original, specific to the topic, well formatted and ready to us
 
   button.disabled = true;
   button.textContent = "Generating with AI...";
+
   output.style.display = "block";
   resultBox.textContent = "AETHER AI is creating your content...";
   status.textContent = "";
 
   try {
+
     const response = await fetch("/api/generate", {
       method: "POST",
       headers: {
@@ -429,31 +581,64 @@ Make the content original, specific to the topic, well formatted and ready to us
       body: JSON.stringify({ prompt })
     });
 
-    const data = await response.json();
+    let data = {};
+
+    try {
+      data = await response.json();
+    } catch (jsonError) {
+      throw new Error("Invalid server response. Please try again.");
+    }
+
+    // Update usage from the actual backend response
+    if (typeof data.remaining === "number") {
+      updateUsage(data.remaining);
+    }
 
     if (!response.ok || !data.success) {
+
+      if (response.status === 429) {
+        resultBox.textContent =
+          "Your daily free generation limit has been reached.";
+
+        status.textContent =
+          "Please come back tomorrow.";
+
+        return;
+      }
+
       throw new Error(data.error || "Generation failed.");
     }
 
-    resultBox.textContent = data.result || "No response received.";
+    resultBox.textContent =
+      data.result || "No response received.";
 
-    if (typeof data.remaining === "number") {
-      status.textContent =
-        `Free generations remaining: ${data.remaining}/10 today`;
-    } else {
-      status.textContent = "Content generated successfully.";
-    }
+    status.textContent =
+      typeof data.remaining === "number"
+        ? `Content generated successfully! ${data.remaining} generations remaining today.`
+        : "Content generated successfully.";
 
   } catch (error) {
-    resultBox.textContent = "Sorry! AI connection failed.\n\n" + error.message;
-    status.textContent = "Please try again.";
-  }
 
-  button.disabled = false;
-  button.textContent = "Generate Content ✨";
+    resultBox.textContent =
+      "Sorry! AI connection failed.\n\n" + error.message;
+
+    status.textContent = "Please try again.";
+
+  } finally {
+
+    if (remainingGenerations === 0) {
+      button.disabled = true;
+      button.textContent = "Daily Limit Reached";
+    } else {
+      button.disabled = false;
+      button.textContent = "Generate Content ✨";
+    }
+
+  }
 }
 
 function copyResult() {
+
   const text = document.getElementById("result").innerText;
 
   if (!text) return;
@@ -461,8 +646,11 @@ function copyResult() {
   navigator.clipboard.writeText(text)
     .then(() => alert("Content copied!"))
     .catch(() => alert("Please copy the text manually."));
+
 }
+
 </script>
 
 </body>
 </html>
+
