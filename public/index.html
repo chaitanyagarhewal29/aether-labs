@@ -1,4 +1,342 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AETHER LABS - AI-powered social media and business content creation workspace.">
+<title>AETHER LABS | Create Smarter</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f7f7f7;
+  color: #111;
+  min-height: 100vh;
+}
+
+header {
+  background: #fff;
+  border-bottom: 1px solid #e8e8e8;
+  padding: 22px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.logo span {
+  color: #777;
+}
+
+.header-tag {
+  font-size: 12px;
+  color: #777;
+}
+
+main {
+  max-width: 1000px;
+  margin: 55px auto;
+  padding: 0 20px;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 38px;
+}
+
+.hero h1 {
+  font-size: clamp(30px, 6vw, 48px);
+  margin-bottom: 12px;
+  letter-spacing: -1.5px;
+}
+
+.hero p {
+  color: #666;
+  line-height: 1.6;
+}
+
+.workspace {
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 8px 35px rgba(0,0,0,.04);
+}
+
+.section-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.tool {
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.tool:hover,
+.tool.active {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+}
+
+.tool-icon {
+  display: block;
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+
+#formTitle {
+  font-size: 22px;
+  margin-bottom: 7px;
+}
+
+#formSubtitle {
+  color: #777;
+  font-size: 13px;
+  margin-bottom: 23px;
+  line-height: 1.5;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 17px 0 8px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  background: #fff;
+  color: #111;
+  font-size: 14px;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #111;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 95px;
+}
+
+.generate {
+  width: 100%;
+  margin-top: 23px;
+  padding: 16px;
+  background: #111;
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.generate:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.output {
+  display: none;
+  margin-top: 28px;
+  padding: 20px;
+  background: #fafafa;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+}
+
+.output-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.output-head h3 {
+  font-size: 16px;
+}
+
+.copy {
+  background: #111;
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+#result {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+#status {
+  margin-top: 13px;
+  color: #666;
+  font-size: 12px;
+}
+
+footer {
+  text-align: center;
+  color: #888;
+  font-size: 12px;
+  padding: 25px;
+}
+
+@media(max-width:650px) {
+  header {
+    padding: 18px;
+  }
+
+  .header-tag {
+    display: none;
+  }
+
+  main {
+    margin: 35px auto;
+  }
+
+  .workspace {
+    padding: 19px;
+  }
+
+  .tools {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tool:last-child {
+    grid-column: span 2;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">AETHER <span>LABS</span></div>
+  <div class="header-tag">AI CONTENT WORKSPACE</div>
+</header>
+
+<main>
+
+  <section class="hero">
+    <h1>Create Smarter with AI.</h1>
+    <p>Your AI-powered workspace for social media and business content.</p>
+  </section>
+
+  <section class="workspace">
+
+    <div class="section-title">Choose Your AI Tool</div>
+
+    <div class="tools">
+      <button class="tool active" onclick="selectTool('caption',this)">
+        <span class="tool-icon">✍️</span>Caption
+      </button>
+
+      <button class="tool" onclick="selectTool('hashtags',this)">
+        <span class="tool-icon">#</span>Hashtags
+      </button>
+
+      <button class="tool" onclick="selectTool('business',this)">
+        <span class="tool-icon">🏢</span>Business
+      </button>
+
+      <button class="tool" onclick="selectTool('product',this)">
+        <span class="tool-icon">📦</span>Product
+      </button>
+
+      <button class="tool" onclick="selectTool('ideas',this)">
+        <span class="tool-icon">💡</span>Post Ideas
+      </button>
+    </div>
+
+    <h2 id="formTitle">Caption Generator</h2>
+    <p id="formSubtitle">Create engaging social media captions.</p>
+
+    <label for="topic">Topic or Business</label>
+    <input id="topic" type="text" placeholder="e.g. Streetwear brand, fitness, food">
+
+    <label for="platform">Platform</label>
+    <select id="platform">
+      <option>Instagram</option>
+      <option>Facebook</option>
+      <option>YouTube</option>
+      <option>LinkedIn</option>
+      <option>X (Twitter)</option>
+    </select>
+
+    <label for="tone">Tone</label>
+    <select id="tone">
+      <option>Creative</option>
+      <option>Professional</option>
+      <option>Funny</option>
+      <option>Luxury</option>
+      <option>Friendly</option>
+      <option>Engaging</option>
+    </select>
+
+    <label for="details">Additional Details (Optional)</label>
+    <textarea id="details" placeholder="Describe your requirements..."></textarea>
+
+    <button class="generate" id="generateBtn" onclick="generateContent()">
+      Generate Content ✨
+    </button>
+
+    <div class="output" id="output">
+      <div class="output-head">
+        <h3>Your AI Generated Content</h3>
+        <button class="copy" onclick="copyResult()">Copy</button>
+      </div>
+
+      <div id="result"></div>
+      <div id="status"></div>
+    </div>
+
+  </section>
+</main>
+
+<footer>
+  © 2026 AETHER LABS. Create Smarter.
+</footer>
+
+<script>
 let currentTool = "caption";
 
 const toolInfo = {
@@ -40,10 +378,6 @@ function selectTool(type, element) {
     toolInfo[type].subtitle;
 
   document.getElementById("output").style.display = "none";
-
-  document.getElementById("workspace").scrollIntoView({
-    behavior: "smooth"
-  });
 }
 
 async function generateContent() {
@@ -57,34 +391,34 @@ async function generateContent() {
     return;
   }
 
-  const button = document.querySelector(".generate-btn");
-  const resultBox = document.getElementById("result");
-  const output = document.getElementById("output");
-
   const instructions = {
     caption: "Write 3 engaging social media captions.",
     hashtags: "Generate 20 relevant and popular hashtags.",
     business: "Write a professional business description.",
-    product: "Write an attractive and persuasive product description.",
+    product: "Write an attractive product description.",
     ideas: "Generate 10 creative social media post ideas."
   };
 
-  const prompt = `
-${instructions[currentTool]}
+  const prompt =
+    `${instructions[currentTool]}
 
 Topic or business: ${topic}
 Platform: ${platform}
 Tone: ${tone}
 Additional details: ${details || "None"}
 
-Make the content original, specific to the topic,
-well formatted and ready to use.
-`;
+Make the content original, specific to the topic, well formatted and ready to use.`;
+
+  const button = document.getElementById("generateBtn");
+  const output = document.getElementById("output");
+  const resultBox = document.getElementById("result");
+  const status = document.getElementById("status");
 
   button.disabled = true;
   button.textContent = "Generating with AI...";
-  resultBox.textContent = "AETHER AI is creating your content...";
   output.style.display = "block";
+  resultBox.textContent = "AETHER AI is creating your content...";
+  status.textContent = "";
 
   try {
     const response = await fetch("/api/generate", {
@@ -101,28 +435,34 @@ well formatted and ready to use.
       throw new Error(data.error || "Generation failed.");
     }
 
-    resultBox.textContent = data.result;
+    resultBox.textContent = data.result || "No response received.";
+
+    if (typeof data.remaining === "number") {
+      status.textContent =
+        `Free generations remaining: ${data.remaining}/10 today`;
+    } else {
+      status.textContent = "Content generated successfully.";
+    }
 
   } catch (error) {
-    resultBox.textContent =
-      "Sorry! AI connection failed.\n\n" + error.message;
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "Generate Content →";
+    resultBox.textContent = "Sorry! AI connection failed.\n\n" + error.message;
+    status.textContent = "Please try again.";
   }
 
-  output.scrollIntoView({
-    behavior: "smooth",
-    block: "nearest"
-  });
+  button.disabled = false;
+  button.textContent = "Generate Content ✨";
 }
 
 function copyResult() {
-  const text = document.getElementById("result").textContent;
+  const text = document.getElementById("result").innerText;
+
+  if (!text) return;
 
   navigator.clipboard.writeText(text)
     .then(() => alert("Content copied!"))
     .catch(() => alert("Please copy the text manually."));
 }
+</script>
 
+</body>
+</html>
