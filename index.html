@@ -1,0 +1,518 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AETHER LABS - AI-powered social media and business content creation workspace.">
+<title>AETHER LABS | Create Smarter</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f7f7f7;
+  color: #111;
+}
+
+header {
+  height: 75px;
+  background: #fff;
+  border-bottom: 1px solid #e8e8e8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 7%;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+
+.logo span {
+  color: #777;
+}
+
+nav a {
+  text-decoration: none;
+  color: #333;
+  margin-left: 25px;
+  font-size: 14px;
+}
+
+.hero {
+  text-align: center;
+  padding: 75px 20px 45px;
+}
+
+.tag {
+  display: inline-block;
+  border: 1px solid #ddd;
+  background: white;
+  padding: 8px 15px;
+  border-radius: 30px;
+  font-size: 12px;
+  margin-bottom: 22px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 7vw, 65px);
+  letter-spacing: -3px;
+  line-height: 1.1;
+}
+
+.hero h1 span {
+  color: #777;
+}
+
+.hero p {
+  max-width: 550px;
+  margin: 18px auto;
+  color: #777;
+  line-height: 1.7;
+  font-size: 15px;
+}
+
+.workspace {
+  max-width: 1050px;
+  margin: 25px auto 70px;
+  padding: 0 20px;
+}
+
+.section-title {
+  margin-bottom: 20px;
+}
+
+.section-title h2 {
+  font-size: 25px;
+  letter-spacing: -1px;
+}
+
+.section-title p {
+  color: #888;
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.tool {
+  background: white;
+  border: 1px solid #e9e9e9;
+  border-radius: 13px;
+  padding: 23px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.tool:hover, .tool.active {
+  border-color: #111;
+  transform: translateY(-3px);
+}
+
+.tool-icon {
+  width: 42px;
+  height: 42px;
+  background: #111;
+  color: white;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 19px;
+  margin-bottom: 17px;
+}
+
+.tool h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.tool p {
+  color: #888;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.generator {
+  background: white;
+  border: 1px solid #e8e8e8;
+  border-radius: 15px;
+  padding: 27px;
+  margin-top: 30px;
+}
+
+.generator h2 {
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+
+.generator > p {
+  color: #888;
+  font-size: 13px;
+  margin-bottom: 23px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin: 18px 0 9px;
+}
+
+input, textarea, select {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 13px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  background: #fff;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: #111;
+}
+
+textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+.generate-btn {
+  background: #111;
+  color: white;
+  padding: 14px 22px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 20px;
+  width: 100%;
+}
+
+.generate-btn:hover {
+  background: #333;
+}
+
+.output {
+  display: none;
+  background: #f8f8f8;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 22px;
+  white-space: pre-wrap;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.output button {
+  background: white;
+  border: 1px solid #ddd;
+  padding: 9px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-top: 15px;
+}
+
+footer {
+  text-align: center;
+  padding: 35px 15px;
+  border-top: 1px solid #eee;
+  color: #888;
+  font-size: 12px;
+}
+
+@media(max-width:700px) {
+  header {
+    padding: 0 5%;
+  }
+
+  nav a {
+    margin-left: 10px;
+    font-size: 12px;
+  }
+
+  .tools {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hero {
+    padding-top: 55px;
+  }
+}
+
+@media(max-width:420px) {
+  .tools {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">AETHER<span> LABS.</span></div>
+  <nav>
+    <a href="#tools">Tools</a>
+    <a href="#workspace">Workspace</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="tag">✦ YOUR AI CONTENT WORKSPACE</div>
+
+  <h1>Create smarter.<br><span>Grow faster.</span></h1>
+
+  <p>
+    Create engaging social media content and powerful
+    business descriptions with your AI-powered workspace.
+  </p>
+</section>
+
+<main class="workspace" id="tools">
+
+  <div class="section-title">
+    <h2>Explore your tools.</h2>
+    <p>Choose a tool and start creating.</p>
+  </div>
+
+  <div class="tools">
+
+    <div class="tool active" onclick="selectTool('caption',this)">
+      <div class="tool-icon">✎</div>
+      <h3>Caption Generator</h3>
+      <p>Create engaging Instagram and social media captions.</p>
+    </div>
+
+    <div class="tool" onclick="selectTool('hashtags',this)">
+      <div class="tool-icon">#</div>
+      <h3>Hashtag Generator</h3>
+      <p>Discover relevant hashtags for your content.</p>
+    </div>
+
+    <div class="tool" onclick="selectTool('business',this)">
+      <div class="tool-icon">◈</div>
+      <h3>Business Description</h3>
+      <p>Write professional descriptions for your business.</p>
+    </div>
+
+    <div class="tool" onclick="selectTool('product',this)">
+      <div class="tool-icon">▣</div>
+      <h3>Product Description</h3>
+      <p>Make your products more attractive to customers.</p>
+    </div>
+
+    <div class="tool" onclick="selectTool('ideas',this)">
+      <div class="tool-icon">✧</div>
+      <h3>Post Ideas</h3>
+      <p>Generate fresh content ideas for your audience.</p>
+    </div>
+
+  </div>
+
+  <section class="generator" id="workspace">
+
+    <h2 id="formTitle">Caption Generator</h2>
+    <p id="formSubtitle">Create content that connects with your audience.</p>
+
+    <label for="topic">What is your topic or business?</label>
+    <input id="topic" placeholder="Example: Clothing brand, fitness, technology...">
+
+    <label for="platform">Select platform</label>
+    <select id="platform">
+      <option>Instagram</option>
+      <option>Facebook</option>
+      <option>LinkedIn</option>
+      <option>YouTube</option>
+      <option>General Business</option>
+    </select>
+
+    <label for="tone">Choose your tone</label>
+    <select id="tone">
+      <option>Professional</option>
+      <option>Friendly</option>
+      <option>Creative</option>
+      <option>Funny</option>
+      <option>Luxury</option>
+    </select>
+
+    <label for="details">Additional details (optional)</label>
+    <textarea id="details" placeholder="Tell us more about what you want..."></textarea>
+
+    <button class="generate-btn" onclick="generateContent()">
+      Generate Content →
+    </button>
+
+    <div class="output" id="output">
+      <div id="result"></div>
+      <button onclick="copyResult()">Copy Content</button>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  <div class="logo">AETHER LABS.</div>
+  <p style="margin-top:10px">
+    Create smarter. Grow faster.
+  </p>
+  <p style="margin-top:15px">
+    © 2026 AETHER LABS. All rights reserved.
+  </p>
+</footer>
+
+<script>
+let currentTool = "caption";
+
+const toolInfo = {
+  caption: {
+    title: "Caption Generator",
+    subtitle: "Create engaging social media captions."
+  },
+  hashtags: {
+    title: "Hashtag Generator",
+    subtitle: "Find relevant hashtags for your topic."
+  },
+  business: {
+    title: "Business Description",
+    subtitle: "Introduce your business professionally."
+  },
+  product: {
+    title: "Product Description",
+    subtitle: "Present your product in an attractive way."
+  },
+  ideas: {
+    title: "Post Ideas Generator",
+    subtitle: "Discover new ideas for your content."
+  }
+};
+
+function selectTool(type, element) {
+  currentTool = type;
+
+  document.querySelectorAll(".tool").forEach(tool => {
+    tool.classList.remove("active");
+  });
+
+  element.classList.add("active");
+
+  document.getElementById("formTitle").textContent =
+    toolInfo[type].title;
+
+  document.getElementById("formSubtitle").textContent =
+    toolInfo[type].subtitle;
+
+  document.getElementById("output").style.display = "none";
+
+  document.getElementById("workspace").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+function generateContent() {
+  const topic = document.getElementById("topic").value.trim();
+  const platform = document.getElementById("platform").value;
+  const tone = document.getElementById("tone").value;
+  const details = document.getElementById("details").value.trim();
+
+  if (!topic) {
+    alert("Please enter your topic first!");
+    return;
+  }
+
+  let result = "";
+
+  const opening = {
+    Professional: "Discover the difference with",
+    Friendly: "Hey everyone! Let's talk about",
+    Creative: "It's time to explore something new:",
+    Funny: "Ready to make your day better with",
+    Luxury: "Experience excellence with"
+  };
+
+  if (currentTool === "caption") {
+    result =
+      opening[tone] + " " + topic + "!\n\n" +
+      "Make every moment count. Discover something special and share your journey with the world. ✨\n\n" +
+      "#Explore #Inspiration #NewBeginnings";
+  }
+
+  else if (currentTool === "hashtags") {
+    result =
+      "Suggested hashtags for " + topic + ":\n\n" +
+      "#" + topic.replace(/\s+/g, "") +
+      "\n#Explore #Trending #Inspiration #Community #Creative #Growth #Lifestyle #Discover";
+  }
+
+  else if (currentTool === "business") {
+    result =
+      "Welcome to " + topic + "!\n\n" +
+      "We are passionate about delivering quality, building trust and creating meaningful experiences for our customers.\n\n" +
+      "Our focus is excellence, customer satisfaction and continuous growth.";
+  }
+
+  else if (currentTool === "product") {
+    result =
+      "Introducing " + topic + "!\n\n" +
+      "Designed with quality and convenience in mind, this product brings value to your everyday experience.\n\n" +
+      "Discover it today and experience the difference!";
+  }
+
+  else if (currentTool === "ideas") {
+    result =
+      "Content ideas for " + topic + ":\n\n" +
+      "1. Introduce your story.\n" +
+      "2. Share 5 useful tips.\n" +
+      "3. Behind-the-scenes content.\n" +
+      "4. Common mistakes and solutions.\n" +
+      "5. Customer questions answered.\n" +
+      "6. A day in your business.\n" +
+      "7. Your best product or service.";
+  }
+
+  if (details) {
+    result += "\n\nAdditional context: " + details;
+  }
+
+  result += "\n\nPlatform: " + platform;
+
+  document.getElementById("result").textContent = result;
+  document.getElementById("output").style.display = "block";
+
+  document.getElementById("output").scrollIntoView({
+    behavior: "smooth",
+    block: "nearest"
+  });
+}
+
+function copyResult() {
+  const text = document.getElementById("result").textContent;
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text)
+      .then(() => alert("Content copied!"))
+      .catch(() => alert("Unable to copy. Please select the text."));
+  } else {
+    alert("Please select and copy the generated text manually.");
+  }
+}
+</script>
+
+</body>
+</html>
