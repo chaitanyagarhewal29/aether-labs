@@ -5,12 +5,55 @@ export default {
 
     if (url.pathname === "/api/generate" && request.method === "POST") {
       try {
-        const { prompt } = await request.json();
+        if (!env.USAGE) {
+          return Response.json(
+            { error: "Usage limit is not configured." },
+            { status: 500 }
+          );
+        }
 
-        if (!prompt || typeof prompt !== "string" || prompt.length > 3000) {
+        const body = await request.json();
+        const prompt = body.prompt;
+
+        if (
+          typeof prompt !== "string" ||
+          !prompt.trim() ||
+          prompt.length > 3000
+        ) {
           return Response.json(
             { error: "Please enter a valid prompt." },
             { status: 400 }
+          );
+        }
+
+        // Hash IP so the raw IP is not stored in KV.
+        const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+        const hashBuffer = await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(ip)
+        );
+
+        const ipHash = Array.from(new Uint8Array(hashBuffer))
+          .map(b => b.toString(16).padStart(2, "0"))
+          .join("");
+
+        const today = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Kolkata",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).format(new Date());
+
+        const key = `daily:${ipHash}:${today}`;
+        const used = Number(await env.USAGE.get(key) || 0);
+
+        if (used >= 10) {
+          return Response.json(
+            {
+              error: "Daily free limit reached. Try again tomorrow.",
+              remaining: 0
+            },
+            { status: 429 }
           );
         }
 
@@ -20,11 +63,11 @@ export default {
             messages: [
               {
                 role: "system",
-                content: "You are AETHER LABS, a professional social media and business content creation assistant. Follow the user's instructions carefully. Produce polished, original, useful content."
+                content: "You are AETHER LABS, a professional social media and business content assistant. Create polished, original and useful content."
               },
               {
                 role: "user",
-                content: prompt
+                content: prompt.trim()
               }
             ],
             chat_template_kwargs: {
@@ -34,14 +77,24 @@ export default {
           }
         );
 
+        const result =
+          aiResponse.response || JSON.stringify(aiResponse);
+
+        const newUsed = used + 1;
+
+        await env.USAGE.put(key, String(newUsed), {
+          expirationTtl: 172800
+        });
+
         return Response.json({
           success: true,
-          result: aiResponse.response || JSON.stringify(aiResponse)
+          result,
+          remaining: 10 - newUsed
         });
 
       } catch (error) {
         return Response.json(
-          { error: "AI service failed. Please try again later." },
+          { error: "AI service failed. Please try again." },
           { status: 500 }
         );
       }
@@ -50,4 +103,5 @@ export default {
     return env.ASSETS.fetch(request);
   }
 };
+
 
