@@ -7,315 +7,72 @@
 <meta name="description" content="AETHER LABS - AI-powered social media and business content creation workspace.">
 <title>AETHER LABS | Create Smarter</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  background: #f7f7f7;
-  color: #111;
-  min-height: 100vh;
-}
-
-header {
-  background: #fff;
-  border-bottom: 1px solid #e8e8e8;
-  padding: 22px 7%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.logo {
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: 2px;
-}
-
-.logo span {
-  color: #777;
-}
-
-.header-tag {
-  font-size: 12px;
-  color: #777;
-}
-
-main {
-  max-width: 1000px;
-  margin: 55px auto;
-  padding: 0 20px;
-}
-
-.hero {
-  text-align: center;
-  margin-bottom: 38px;
-}
-
-.hero h1 {
-  font-size: clamp(30px, 6vw, 48px);
-  margin-bottom: 12px;
-  letter-spacing: -1.5px;
-}
-
-.hero p {
-  color: #666;
-  line-height: 1.6;
-}
-
-.workspace {
-  background: #fff;
-  border: 1px solid #e5e5e5;
-  border-radius: 18px;
-  padding: 28px;
-  box-shadow: 0 8px 35px rgba(0,0,0,.04);
-}
-
-.section-title {
-  font-size: 17px;
-  font-weight: 700;
-  margin-bottom: 16px;
-}
-
-.tools {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-  margin-bottom: 28px;
-}
-
-.tool {
-  border: 1px solid #ddd;
-  background: #fff;
-  border-radius: 10px;
-  padding: 14px 6px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: .2s;
-}
-
-.tool:hover,
-.tool.active {
-  background: #111;
-  color: #fff;
-  border-color: #111;
-}
-
-.tool-icon {
-  display: block;
-  font-size: 21px;
-  margin-bottom: 8px;
-}
-
-/* USAGE COUNTER */
-
-.usage-card {
-  background: #fafafa;
-  border: 1px solid #e8e8e8;
-  border-radius: 12px;
-  padding: 17px;
-  margin-bottom: 25px;
-}
-
-.usage-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 13px;
-}
-
-.usage-title {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.usage-plan {
-  font-size: 11px;
-  background: #eee;
-  padding: 6px 10px;
-  border-radius: 20px;
-  color: #555;
-  font-weight: 700;
-}
-
-.usage-count {
-  font-size: 24px;
-  font-weight: 800;
-  margin-bottom: 11px;
-}
-
-.usage-count span {
-  color: #888;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.progress-bg {
-  width: 100%;
-  height: 8px;
-  background: #e8e8e8;
-  border-radius: 20px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  width: 0%;
-  height: 100%;
-  background: #111;
-  border-radius: 20px;
-  transition: width .3s ease;
-}
-
-.usage-note {
-  color: #777;
-  font-size: 11px;
-  margin-top: 10px;
-}
-
-/* GENERATOR */
-
-#formTitle {
-  font-size: 22px;
-  margin-bottom: 7px;
-}
-
-#formSubtitle {
-  color: #777;
-  font-size: 13px;
-  margin-bottom: 23px;
-  line-height: 1.5;
-}
-
-label {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-  margin: 17px 0 8px;
-}
-
-input, select, textarea {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #ddd;
-  border-radius: 9px;
-  background: #fff;
-  color: #111;
-  font-size: 14px;
-  outline: none;
-}
-
-input:focus, select:focus, textarea:focus {
-  border-color: #111;
-}
-
-textarea {
-  resize: vertical;
-  min-height: 95px;
-}
-
-.generate {
-  width: 100%;
-  margin-top: 23px;
-  padding: 16px;
-  background: #111;
-  color: #fff;
-  border: none;
-  border-radius: 9px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: .2s;
-}
-
-.generate:hover:not(:disabled) {
-  background: #333;
-}
-
-.generate:disabled {
-  opacity: .55;
-  cursor: not-allowed;
-}
-
-.output {
-  display: none;
-  margin-top: 28px;
-  padding: 20px;
-  background: #fafafa;
-  border: 1px solid #e5e5e5;
-  border-radius: 12px;
-}
-
-.output-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 15px;
-}
-
-.output-head h3 {
-  font-size: 16px;
-}
-
-.copy {
-  background: #111;
-  color: #fff;
-  border: none;
-  border-radius: 7px;
-  padding: 9px 14px;
-  cursor: pointer;
-}
-
-#result {
-  white-space: pre-wrap;
-  line-height: 1.7;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-
-#status {
-  margin-top: 13px;
-  color: #666;
-  font-size: 12px;
-}
-
-footer {
-  text-align: center;
-  color: #888;
-  font-size: 12px;
-  padding: 25px;
-}
-
-@media(max-width:650px) {
-  header {
-    padding: 18px;
-  }
-
-  .header-tag {
-    display: none;
-  }
-
-  main {
-    margin: 35px auto;
-  }
-
-  .workspace {
-    padding: 19px;
-  }
-
-  .tools {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .tool:last-child {
-    grid-column: span 2;
-  }
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f7f7f7;color:#111;min-height:100vh}
+header{background:#fff;border-bottom:1px solid #e8e8e8;padding:18px 7%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:25px;font-weight:800;letter-spacing:2px}
+.logo span{color:#777}
+.header-tag{font-size:12px;color:#777}
+.header-actions{display:flex;align-items:center;gap:10px}
+.auth-btn{padding:10px 15px;border:1px solid #111;border-radius:8px;background:#111;color:#fff;font-weight:700;cursor:pointer}
+.auth-btn.secondary{background:#fff;color:#111}
+#userEmail{font-size:12px;color:#666;max-width:150px;overflow-wrap:anywhere}
+main{max-width:1000px;margin:45px auto;padding:0 20px}
+.hero{text-align:center;margin-bottom:35px}
+.hero h1{font-size:clamp(30px,6vw,48px);margin-bottom:12px;letter-spacing:-1.5px}
+.hero p{color:#666;line-height:1.6}
+.workspace,.auth-card{background:#fff;border:1px solid #e5e5e5;border-radius:18px;padding:28px;box-shadow:0 8px 35px rgba(0,0,0,.04)}
+.auth-card{max-width:440px;margin:35px auto}
+.auth-card h2{font-size:24px;margin-bottom:8px}
+.auth-card p{font-size:13px;color:#777;line-height:1.5;margin-bottom:18px}
+.auth-card label{display:block;font-size:13px;font-weight:700;margin:17px 0 8px}
+input,select,textarea{width:100%;padding:14px;border:1px solid #ddd;border-radius:9px;background:#fff;color:#111;font-size:14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#111}
+.auth-action{width:100%;margin-top:20px;padding:14px;background:#111;color:#fff;border:0;border-radius:9px;font-weight:700;cursor:pointer}
+.auth-switch{text-align:center;margin-top:18px;font-size:13px;color:#666}
+.auth-switch button{border:0;background:none;color:#111;font-weight:700;text-decoration:underline;cursor:pointer}
+#authMessage{font-size:13px;margin-top:14px;line-height:1.5;overflow-wrap:anywhere}
+.section-title{font-size:17px;font-weight:700;margin-bottom:16px}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:28px}
+.tool{border:1px solid #ddd;background:#fff;border-radius:10px;padding:14px 6px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
+.tool:hover,.tool.active{background:#111;color:#fff;border-color:#111}
+.tool-icon{display:block;font-size:21px;margin-bottom:8px}
+.usage-card{background:#fafafa;border:1px solid #e8e8e8;border-radius:12px;padding:17px;margin-bottom:25px}
+.usage-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+.usage-title{font-size:14px;font-weight:700}
+.usage-plan{font-size:11px;background:#eee;padding:6px 10px;border-radius:20px;color:#555;font-weight:700}
+.usage-count{font-size:24px;font-weight:800;margin-bottom:11px}
+.usage-count span{color:#888;font-size:14px;font-weight:500}
+.progress-bg{width:100%;height:8px;background:#e8e8e8;border-radius:20px;overflow:hidden}
+.progress-fill{width:0%;height:100%;background:#111;border-radius:20px;transition:width .3s ease}
+.usage-note{color:#777;font-size:11px;margin-top:10px}
+#formTitle{font-size:22px;margin-bottom:7px}
+#formSubtitle{color:#777;font-size:13px;margin-bottom:23px;line-height:1.5}
+.workspace label{display:block;font-size:13px;font-weight:700;margin:17px 0 8px}
+textarea{resize:vertical;min-height:95px}
+.generate{width:100%;margin-top:23px;padding:16px;background:#111;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+.generate:hover:not(:disabled){background:#333}
+.generate:disabled{opacity:.55;cursor:not-allowed}
+.output{display:none;margin-top:28px;padding:20px;background:#fafafa;border:1px solid #e5e5e5;border-radius:12px}
+.output-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.output-head h3{font-size:16px}
+.copy{background:#111;color:#fff;border:0;border-radius:7px;padding:9px 14px;cursor:pointer}
+#result{white-space:pre-wrap;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
+#status{margin-top:13px;color:#666;font-size:12px}
+footer{text-align:center;color:#888;font-size:12px;padding:25px}
+.hidden{display:none!important}
+@media(max-width:650px){
+header{padding:15px 18px;flex-wrap:wrap}
+.header-tag{display:none}
+#userEmail{max-width:100px}
+main{margin:35px auto}
+.workspace{padding:19px}
+.tools{grid-template-columns:repeat(2,1fr)}
+.tool:last-child{grid-column:span 2}
+.auth-card{padding:22px}
 }
 </style>
 </head>
@@ -325,121 +82,273 @@ footer {
 <header>
   <div class="logo">AETHER <span>LABS</span></div>
   <div class="header-tag">AI CONTENT WORKSPACE</div>
+  <div class="header-actions">
+    <span id="userEmail"></span>
+    <button class="auth-btn secondary hidden" id="logoutBtn" onclick="logout()">Logout</button>
+  </div>
 </header>
 
 <main>
 
-  <section class="hero">
-    <h1>Create Smarter with AI.</h1>
-    <p>Your AI-powered workspace for social media and business content.</p>
-  </section>
+<section class="hero">
+  <h1>Create Smarter with AI.</h1>
+  <p>Your AI-powered workspace for social media and business content.</p>
+</section>
 
-  <section class="workspace">
+<!-- LOGIN / SIGNUP -->
+<section class="auth-card" id="authCard">
+  <h2 id="authTitle">Welcome to AETHER</h2>
+  <p id="authSubtitle">Sign in to access your AI content workspace.</p>
 
-    <div class="section-title">Choose Your AI Tool</div>
+  <form id="authForm">
+    <label for="authEmail">Email Address</label>
+    <input id="authEmail" type="email" placeholder="Enter your email" required autocomplete="email">
 
-    <div class="tools">
+    <label for="authPassword">Password</label>
+    <input id="authPassword" type="password" placeholder="Enter password (minimum 6 characters)" required minlength="6" autocomplete="current-password">
 
-      <button class="tool active" onclick="selectTool('caption',this)">
-        <span class="tool-icon">✍️</span>Caption
-      </button>
+    <button class="auth-action" id="authSubmit" type="submit">Login</button>
+  </form>
 
-      <button class="tool" onclick="selectTool('hashtags',this)">
-        <span class="tool-icon">#</span>Hashtags
-      </button>
+  <div class="auth-switch">
+    <span id="switchText">Don't have an account?</span>
+    <button type="button" id="switchAuth" onclick="toggleAuthMode()">Sign Up</button>
+  </div>
 
-      <button class="tool" onclick="selectTool('business',this)">
-        <span class="tool-icon">🏢</span>Business
-      </button>
+  <div id="authMessage" role="status"></div>
+</section>
 
-      <button class="tool" onclick="selectTool('product',this)">
-        <span class="tool-icon">📦</span>Product
-      </button>
+<!-- AI WORKSPACE -->
+<section class="workspace hidden" id="appWorkspace">
 
-      <button class="tool" onclick="selectTool('ideas',this)">
-        <span class="tool-icon">💡</span>Post Ideas
-      </button>
+  <div class="section-title">Choose Your AI Tool</div>
 
-    </div>
-
-    <!-- DAILY USAGE COUNTER -->
-
-    <div class="usage-card">
-
-      <div class="usage-top">
-        <div class="usage-title">Daily Free Generations</div>
-        <div class="usage-plan">FREE PLAN</div>
-      </div>
-
-      <div class="usage-count" id="usageCount">
-        — <span>/ 10 remaining</span>
-      </div>
-
-      <div class="progress-bg">
-        <div class="progress-fill" id="usageProgress"></div>
-      </div>
-
-      <p class="usage-note" id="usageNote">
-        Your daily usage will appear after your first generation.
-      </p>
-
-    </div>
-
-    <h2 id="formTitle">Caption Generator</h2>
-    <p id="formSubtitle">Create engaging social media captions.</p>
-
-    <label for="topic">Topic or Business</label>
-    <input id="topic" type="text"
-      placeholder="e.g. Streetwear brand, fitness, food">
-
-    <label for="platform">Platform</label>
-    <select id="platform">
-      <option>Instagram</option>
-      <option>Facebook</option>
-      <option>YouTube</option>
-      <option>LinkedIn</option>
-      <option>X (Twitter)</option>
-    </select>
-
-    <label for="tone">Tone</label>
-    <select id="tone">
-      <option>Creative</option>
-      <option>Professional</option>
-      <option>Funny</option>
-      <option>Luxury</option>
-      <option>Friendly</option>
-      <option>Engaging</option>
-    </select>
-
-    <label for="details">Additional Details (Optional)</label>
-    <textarea id="details"
-      placeholder="Describe your requirements..."></textarea>
-
-    <button class="generate" id="generateBtn"
-      onclick="generateContent()">
-      Generate Content ✨
+  <div class="tools">
+    <button class="tool active" onclick="selectTool('caption',this)">
+      <span class="tool-icon">✍️</span>Caption
     </button>
+    <button class="tool" onclick="selectTool('hashtags',this)">
+      <span class="tool-icon">#</span>Hashtags
+    </button>
+    <button class="tool" onclick="selectTool('business',this)">
+      <span class="tool-icon">🏢</span>Business
+    </button>
+    <button class="tool" onclick="selectTool('product',this)">
+      <span class="tool-icon">📦</span>Product
+    </button>
+    <button class="tool" onclick="selectTool('ideas',this)">
+      <span class="tool-icon">💡</span>Post Ideas
+    </button>
+  </div>
 
-    <div class="output" id="output">
-
-      <div class="output-head">
-        <h3>Your AI Generated Content</h3>
-        <button class="copy" onclick="copyResult()">Copy</button>
-      </div>
-
-      <div id="result"></div>
-      <div id="status"></div>
-
+  <div class="usage-card">
+    <div class="usage-top">
+      <div class="usage-title">Daily Free Generations</div>
+      <div class="usage-plan">FREE PLAN</div>
     </div>
+    <div class="usage-count" id="usageCount">— <span>/ 10 remaining</span></div>
+    <div class="progress-bg">
+      <div class="progress-fill" id="usageProgress"></div>
+    </div>
+    <p class="usage-note" id="usageNote">Your daily usage will appear after your first generation.</p>
+  </div>
 
-  </section>
+  <h2 id="formTitle">Caption Generator</h2>
+  <p id="formSubtitle">Create engaging social media captions.</p>
+
+  <label for="topic">Topic or Business</label>
+  <input id="topic" type="text" placeholder="e.g. Streetwear brand, fitness, food">
+
+  <label for="platform">Platform</label>
+  <select id="platform">
+    <option>Instagram</option>
+    <option>Facebook</option>
+    <option>YouTube</option>
+    <option>LinkedIn</option>
+    <option>X (Twitter)</option>
+  </select>
+
+  <label for="tone">Tone</label>
+  <select id="tone">
+    <option>Creative</option>
+    <option>Professional</option>
+    <option>Funny</option>
+    <option>Luxury</option>
+    <option>Friendly</option>
+    <option>Engaging</option>
+  </select>
+
+  <label for="details">Additional Details (Optional)</label>
+  <textarea id="details" placeholder="Describe your requirements..."></textarea>
+
+  <button class="generate" id="generateBtn" onclick="generateContent()">Generate Content ✨</button>
+
+  <div class="output" id="output">
+    <div class="output-head">
+      <h3>Your AI Generated Content</h3>
+      <button class="copy" onclick="copyResult()">Copy</button>
+    </div>
+    <div id="result"></div>
+    <div id="status"></div>
+  </div>
+
+</section>
 </main>
 
-<footer>
-  © 2026 AETHER LABS. Create Smarter.
-</footer>
+<footer>© 2026 AETHER LABS. Create Smarter.</footer>
 
 <script>
+// ==========================================
+// 1. SUPABASE CONFIGURATION
+// Replace these two values with your own.
+// Use ONLY your Project URL and Publishable Key.
+// ==========================================
+
+const SUPABASE_URL = "https://qlbipawvnszytfzzaala.supabase.co/rest/v1/";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2nlpk8OPmcAO79LOx5NbWA_jXSo8FWl";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+// ==========================================
+// 2. AUTHENTICATION
+// ==========================================
+
+let authMode = "login";
+
+const authCard = document.getElementById("authCard");
+const appWorkspace = document.getElementById("appWorkspace");
+const authForm = document.getElementById("authForm");
+const authMessage = document.getElementById("authMessage");
+
+function showAuthMessage(message, color="#555") {
+  authMessage.textContent = message;
+  authMessage.style.color = color;
+}
+
+function toggleAuthMode() {
+  authMode = authMode === "login" ? "signup" : "login";
+
+  document.getElementById("authTitle").textContent =
+    authMode === "login" ? "Welcome to AETHER" : "Create Your Account";
+
+  document.getElementById("authSubtitle").textContent =
+    authMode === "login"
+      ? "Sign in to access your AI content workspace."
+      : "Create an account to get started with AETHER LABS.";
+
+  document.getElementById("authSubmit").textContent =
+    authMode === "login" ? "Login" : "Create Account";
+
+  document.getElementById("switchText").textContent =
+    authMode === "login" ? "Don't have an account?" : "Already have an account?";
+
+  document.getElementById("switchAuth").textContent =
+    authMode === "login" ? "Sign Up" : "Login";
+
+  document.getElementById("authPassword").autocomplete =
+    authMode === "login" ? "current-password" : "new-password";
+
+  showAuthMessage("");
+}
+
+authForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const submitButton = document.getElementById("authSubmit");
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Please wait...";
+
+  try {
+    if (authMode === "signup") {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: window.location.origin
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        showAuthMessage("Account created successfully!", "#16803c");
+      } else {
+        showAuthMessage(
+          "Account created! Please check your email and confirm your account before logging in.",
+          "#16803c"
+        );
+      }
+
+    } else {
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      showAuthMessage("Login successful!", "#16803c");
+    }
+
+  } catch (error) {
+    showAuthMessage(error.message || "Authentication failed.", "#c62828");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent =
+      authMode === "login" ? "Login" : "Create Account";
+  }
+});
+
+async function logout() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+  }
+}
+
+function updateAuthUI(session) {
+  const loggedIn = !!session;
+
+  authCard.classList.toggle("hidden", loggedIn);
+  appWorkspace.classList.toggle("hidden", !loggedIn);
+  document.getElementById("logoutBtn").classList.toggle("hidden", !loggedIn);
+
+  document.getElementById("userEmail").textContent =
+    loggedIn ? session.user.email : "";
+
+  if (!loggedIn) {
+    document.getElementById("authPassword").value = "";
+  }
+}
+
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+  updateAuthUI(session);
+});
+
+// Check existing login session
+async function checkSession() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    showAuthMessage("Could not check login session. Please refresh.", "#c62828");
+    return;
+  }
+
+  updateAuthUI(data.session);
+}
+
+checkSession();
+
+// ==========================================
+// 3. EXISTING AETHER AI GENERATOR
+// ==========================================
 
 let currentTool = "caption";
 let remainingGenerations = null;
@@ -470,7 +379,6 @@ const toolInfo = {
 };
 
 function selectTool(type, element) {
-
   currentTool = type;
 
   document.querySelectorAll(".tool").forEach(tool => {
@@ -489,14 +397,11 @@ function selectTool(type, element) {
 }
 
 function updateUsage(remaining) {
-
-  if (typeof remaining !== "number" ||
-      !Number.isFinite(remaining)) {
+  if (typeof remaining !== "number" || !Number.isFinite(remaining)) {
     return;
   }
 
   remaining = Math.max(0, Math.min(DAILY_LIMIT, remaining));
-
   remainingGenerations = remaining;
 
   const used = DAILY_LIMIT - remaining;
@@ -510,27 +415,19 @@ function updateUsage(remaining) {
 
   const note = document.getElementById("usageNote");
 
-  if (remaining === 0) {
-    note.textContent =
-      "Daily free limit reached. Please try again tomorrow.";
-  } else {
-    note.textContent =
-      `${used} of ${DAILY_LIMIT} daily generations used.`;
-  }
+  note.textContent = remaining === 0
+    ? "Daily free limit reached. Please try again tomorrow."
+    : `${used} of ${DAILY_LIMIT} daily generations used.`;
 
   const button = document.getElementById("generateBtn");
 
-  if (remaining === 0) {
-    button.disabled = true;
-    button.textContent = "Daily Limit Reached";
-  } else {
-    button.disabled = false;
-    button.textContent = "Generate Content ✨";
-  }
+  button.disabled = remaining === 0;
+  button.textContent = remaining === 0
+    ? "Daily Limit Reached"
+    : "Generate Content ✨";
 }
 
 async function generateContent() {
-
   const topic = document.getElementById("topic").value.trim();
   const platform = document.getElementById("platform").value;
   const tone = document.getElementById("tone").value;
@@ -572,7 +469,6 @@ Make the content original, specific to the topic, well formatted and ready to us
   status.textContent = "";
 
   try {
-
     const response = await fetch("/api/generate", {
       method: "POST",
       headers: {
@@ -589,28 +485,23 @@ Make the content original, specific to the topic, well formatted and ready to us
       throw new Error("Invalid server response. Please try again.");
     }
 
-    // Update usage from the actual backend response
     if (typeof data.remaining === "number") {
       updateUsage(data.remaining);
     }
 
     if (!response.ok || !data.success) {
-
       if (response.status === 429) {
         resultBox.textContent =
           "Your daily free generation limit has been reached.";
 
-        status.textContent =
-          "Please come back tomorrow.";
-
+        status.textContent = "Please come back tomorrow.";
         return;
       }
 
       throw new Error(data.error || "Generation failed.");
     }
 
-    resultBox.textContent =
-      data.result || "No response received.";
+    resultBox.textContent = data.result || "No response received.";
 
     status.textContent =
       typeof data.remaining === "number"
@@ -618,14 +509,12 @@ Make the content original, specific to the topic, well formatted and ready to us
         : "Content generated successfully.";
 
   } catch (error) {
-
     resultBox.textContent =
       "Sorry! AI connection failed.\n\n" + error.message;
 
     status.textContent = "Please try again.";
 
   } finally {
-
     if (remainingGenerations === 0) {
       button.disabled = true;
       button.textContent = "Daily Limit Reached";
@@ -633,12 +522,10 @@ Make the content original, specific to the topic, well formatted and ready to us
       button.disabled = false;
       button.textContent = "Generate Content ✨";
     }
-
   }
 }
 
 function copyResult() {
-
   const text = document.getElementById("result").innerText;
 
   if (!text) return;
@@ -646,11 +533,10 @@ function copyResult() {
   navigator.clipboard.writeText(text)
     .then(() => alert("Content copied!"))
     .catch(() => alert("Please copy the text manually."));
-
 }
-
 </script>
 
 </body>
 </html>
+
 
