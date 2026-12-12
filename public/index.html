@@ -336,6 +336,9 @@ function updateAuthUI(session) {
   document.getElementById("userEmail").textContent =
     loggedIn ? session.user.email : "";
 
+  document.getElementById("dashboardEmail").textContent =
+    loggedIn ? session.user.email : "Not logged in";
+
   if (!loggedIn) {
     document.getElementById("authPassword").value = "";
   }
