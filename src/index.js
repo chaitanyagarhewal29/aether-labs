@@ -5,15 +5,14 @@ export default {
 
     if (url.pathname === "/api/generate" && request.method === "POST") {
       try {
-        if (!env.USAGE) {
+        if (!env.AI || !env.USAGE) {
           return Response.json(
-            { error: "Usage limit is not configured." },
+            { error: "AI or Usage binding is missing." },
             { status: 500 }
           );
         }
 
-        const body = await request.json();
-        const prompt = body.prompt;
+        const { prompt } = await request.json();
 
         if (
           typeof prompt !== "string" ||
@@ -26,14 +25,14 @@ export default {
           );
         }
 
-        // Hash IP so the raw IP is not stored in KV.
         const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-        const hashBuffer = await crypto.subtle.digest(
+
+        const hash = await crypto.subtle.digest(
           "SHA-256",
           new TextEncoder().encode(ip)
         );
 
-        const ipHash = Array.from(new Uint8Array(hashBuffer))
+        const ipHash = Array.from(new Uint8Array(hash))
           .map(b => b.toString(16).padStart(2, "0"))
           .join("");
 
@@ -48,13 +47,10 @@ export default {
         const used = Number(await env.USAGE.get(key) || 0);
 
         if (used >= 10) {
-          return Response.json(
-            {
-              error: "Daily free limit reached. Try again tomorrow.",
-              remaining: 0
-            },
-            { status: 429 }
-          );
+          return Response.json({
+            error: "Daily free limit reached. Try again tomorrow.",
+            remaining: 0
+          }, { status: 429 });
         }
 
         const aiResponse = await env.AI.run(
