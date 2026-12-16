@@ -5,10 +5,51 @@ export default {
 
     if (url.pathname === "/api/generate" && request.method === "POST") {
       try {
-        if (!env.AI || !env.USAGE) {
+        if (
+          !env.AI ||
+          !env.USAGE ||
+          !env.SUPABASE_URL ||
+          !env.SUPABASE_PUBLISHABLE_KEY
+        ) {
           return Response.json(
-            { error: "AI or Usage binding is missing." },
+            { error: "Server configuration is incomplete." },
             { status: 500 }
+          );
+        }
+
+        // Verify logged-in user with Supabase
+        const token = request.headers.get("Authorization");
+
+        if (!token || !token.startsWith("Bearer ")) {
+          return Response.json(
+            { error: "Please log in first." },
+            { status: 401 }
+          );
+        }
+
+        const authResponse = await fetch(
+          `${env.SUPABASE_URL}/auth/v1/user`,
+          {
+            headers: {
+              "apikey": env.SUPABASE_PUBLISHABLE_KEY,
+              "Authorization": token
+            }
+          }
+        );
+
+        if (!authResponse.ok) {
+          return Response.json(
+            { error: "Your session is invalid. Please log in again." },
+            { status: 401 }
+          );
+        }
+
+        const user = await authResponse.json();
+
+        if (!user.id) {
+          return Response.json(
+            { error: "User verification failed." },
+            { status: 401 }
           );
         }
 
@@ -25,17 +66,6 @@ export default {
           );
         }
 
-        const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-
-        const hash = await crypto.subtle.digest(
-          "SHA-256",
-          new TextEncoder().encode(ip)
-        );
-
-        const ipHash = Array.from(new Uint8Array(hash))
-          .map(b => b.toString(16).padStart(2, "0"))
-          .join("");
-
         const today = new Intl.DateTimeFormat("en-CA", {
           timeZone: "Asia/Kolkata",
           year: "numeric",
@@ -43,14 +73,17 @@ export default {
           day: "2-digit"
         }).format(new Date());
 
-        const key = `daily:${ipHash}:${today}`;
+        const key = `user:${user.id}:${today}`;
         const used = Number(await env.USAGE.get(key) || 0);
 
         if (used >= 10) {
-          return Response.json({
-            error: "Daily free limit reached. Try again tomorrow.",
-            remaining: 0
-          }, { status: 429 });
+          return Response.json(
+            {
+              error: "Daily free limit reached. Try again tomorrow.",
+              remaining: 0
+            },
+            { status: 429 }
+          );
         }
 
         const aiResponse = await env.AI.run(
