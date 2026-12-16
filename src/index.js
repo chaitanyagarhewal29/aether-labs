@@ -122,12 +122,15 @@ export default {
         });
 
       } catch (error) {
-        return Response.json(
-          { error: "AI service failed. Please try again." },
-          { status: 500 }
-        );
+  console.error("AETHER ERROR:", error);
+
+  return Response.json(
+    {
+      error: error.message || "Unknown server error"
+    },
+    { status: 500 }
+  );
       }
-    }
 
     return env.ASSETS.fetch(request);
   }
