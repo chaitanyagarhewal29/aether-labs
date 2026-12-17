@@ -7,19 +7,18 @@ export default {
       try {
         const missing = [];
 
-if (!env.AI) missing.push("AI");
-if (!env.USAGE) missing.push("USAGE");
-if (!env.SUPABASE_URL) missing.push("SUPABASE_URL");
-if (!env.SUPABASE_PUBLISHABLE_KEY) missing.push("SUPABASE_PUBLISHABLE_KEY");
+        if (!env.AI) missing.push("AI");
+        if (!env.USAGE) missing.push("USAGE");
+        if (!env.SUPABASE_URL) missing.push("SUPABASE_URL");
+        if (!env.SUPABASE_PUBLISHABLE_KEY) missing.push("SUPABASE_PUBLISHABLE_KEY");
 
-if (missing.length > 0) {
-  return Response.json(
-    { error: "Missing: " + missing.join(", ") },
-    { status: 500 }
-  );
-}
+        if (missing.length > 0) {
+          return Response.json(
+            { error: "Missing: " + missing.join(", ") },
+            { status: 500 }
+          );
+        }
 
-        // Verify logged-in user with Supabase
         const token = request.headers.get("Authorization");
 
         if (!token || !token.startsWith("Bearer ")) {
@@ -33,15 +32,15 @@ if (missing.length > 0) {
           `${env.SUPABASE_URL}/auth/v1/user`,
           {
             headers: {
-              "apikey": env.SUPABASE_PUBLISHABLE_KEY,
-              "Authorization": token
+              apikey: env.SUPABASE_PUBLISHABLE_KEY,
+              Authorization: token
             }
           }
         );
 
         if (!authResponse.ok) {
           return Response.json(
-            { error: "Your session is invalid. Please log in again." },
+            { error: "Session invalid. Please log in again." },
             { status: 401 }
           );
         }
@@ -79,13 +78,10 @@ if (missing.length > 0) {
         const used = Number(await env.USAGE.get(key) || 0);
 
         if (used >= 10) {
-          return Response.json(
-            {
-              error: "Daily free limit reached. Try again tomorrow.",
-              remaining: 0
-            },
-            { status: 429 }
-          );
+          return Response.json({
+            error: "Daily free limit reached. Try again tomorrow.",
+            remaining: 0
+          }, { status: 429 });
         }
 
         const aiResponse = await env.AI.run(
@@ -124,15 +120,13 @@ if (missing.length > 0) {
         });
 
       } catch (error) {
-  console.error("AETHER ERROR:", error);
+        console.error("AETHER ERROR:", error);
 
-  return Response.json(
-    {
-      error: error.message || "Unknown server error"
-    },
-    { status: 500 }
-  );
+        return Response.json({
+          error: error.message || "Unknown server error"
+        }, { status: 500 });
       }
+    }
 
     return env.ASSETS.fetch(request);
   }
