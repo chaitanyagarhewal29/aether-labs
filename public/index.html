@@ -211,6 +211,9 @@ main{margin:35px auto}
 
 <script>
 alert("AETHER JAVASCRIPT WORKING");
+ window.onerror = function(message, source, line, column) {
+  alert("JAVASCRIPT ERROR:\n" + message + "\nLine: " + line);
+};
   
 // SUPABASE CONFIGURATION
 
