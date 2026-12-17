@@ -5,17 +5,19 @@ export default {
 
     if (url.pathname === "/api/generate" && request.method === "POST") {
       try {
-        if (
-          !env.AI ||
-          !env.USAGE ||
-          !env.SUPABASE_URL ||
-          !env.SUPABASE_PUBLISHABLE_KEY
-        ) {
-          return Response.json(
-            { error: "Server configuration is incomplete." },
-            { status: 500 }
-          );
-        }
+        const missing = [];
+
+if (!env.AI) missing.push("AI");
+if (!env.USAGE) missing.push("USAGE");
+if (!env.SUPABASE_URL) missing.push("SUPABASE_URL");
+if (!env.SUPABASE_PUBLISHABLE_KEY) missing.push("SUPABASE_PUBLISHABLE_KEY");
+
+if (missing.length > 0) {
+  return Response.json(
+    { error: "Missing: " + missing.join(", ") },
+    { status: 500 }
+  );
+}
 
         // Verify logged-in user with Supabase
         const token = request.headers.get("Authorization");
