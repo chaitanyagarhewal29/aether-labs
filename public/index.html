@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -32,6 +31,7 @@ main{max-width:1000px;margin:45px auto;padding:0 20px}
 input,select,textarea{width:100%;padding:14px;border:1px solid #ddd;border-radius:9px;background:#fff;color:#111;font-size:14px;outline:none}
 input:focus,select:focus,textarea:focus{border-color:#111}
 .auth-action{width:100%;margin-top:20px;padding:14px;background:#111;color:#fff;border:0;border-radius:9px;font-weight:700;cursor:pointer}
+.auth-action:disabled{opacity:.6;cursor:not-allowed}
 .auth-switch{text-align:center;margin-top:18px;font-size:13px;color:#666}
 .auth-switch button{border:0;background:none;color:#111;font-weight:700;text-decoration:underline;cursor:pointer}
 #authMessage{font-size:13px;margin-top:14px;line-height:1.5;overflow-wrap:anywhere}
@@ -64,6 +64,7 @@ textarea{resize:vertical;min-height:95px}
 #status{margin-top:13px;color:#666;font-size:12px}
 footer{text-align:center;color:#888;font-size:12px;padding:25px}
 .hidden{display:none!important}
+
 @media(max-width:650px){
 header{padding:15px 18px;flex-wrap:wrap}
 .header-tag{display:none}
@@ -95,7 +96,6 @@ main{margin:35px auto}
   <p>Your AI-powered workspace for social media and business content.</p>
 </section>
 
-<!-- LOGIN / SIGNUP -->
 <section class="auth-card" id="authCard">
   <h2 id="authTitle">Welcome to AETHER</h2>
   <p id="authSubtitle">Sign in to access your AI content workspace.</p>
@@ -118,22 +118,21 @@ main{margin:35px auto}
   <div id="authMessage" role="status"></div>
 </section>
 
-<!-- AI WORKSPACE -->
 <section class="workspace hidden" id="appWorkspace">
 
-<div class="dashboard" style="background:#fafafa;border:1px solid #e8e8e8;border-radius:12px;padding:18px;margin-bottom:22px;">
-  <h2 style="font-size:20px;margin-bottom:8px;">Welcome to AETHER LABS 👋</h2>
-  <p style="font-size:13px;color:#666;margin-bottom:14px;">
-    Your personal AI workspace is ready.
-  </p>
-  <p style="font-size:13px;margin-bottom:8px;">
-    <strong>Account:</strong> <span id="dashboardEmail">Loading...</span>
-  </p>
-  <p style="font-size:13px;">
-    <strong>Plan:</strong> Free Plan
-  </p>
-</div>
-  
+  <div class="dashboard" style="background:#fafafa;border:1px solid #e8e8e8;border-radius:12px;padding:18px;margin-bottom:22px;">
+    <h2 style="font-size:20px;margin-bottom:8px;">Welcome to AETHER LABS 👋</h2>
+    <p style="font-size:13px;color:#666;margin-bottom:14px;">
+      Your personal AI workspace is ready.
+    </p>
+    <p style="font-size:13px;margin-bottom:8px;">
+      <strong>Account:</strong> <span id="dashboardEmail">Loading...</span>
+    </p>
+    <p style="font-size:13px;">
+      <strong>Plan:</strong> Free Plan
+    </p>
+  </div>
+
   <div class="section-title">Choose Your AI Tool</div>
 
   <div class="tools">
@@ -211,11 +210,8 @@ main{margin:35px auto}
 <footer>© 2026 AETHER LABS. Create Smarter.</footer>
 
 <script>
-// ==========================================
-// 1. SUPABASE CONFIGURATION
-// Replace these two values with your own.
-// Use ONLY your Project URL and Publishable Key.
-// ==========================================
+
+// SUPABASE CONFIGURATION
 
 const SUPABASE_URL = "https://qlbipawvnszytfzzaala.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2nlpk8OPmcAO79LOx5NbWA_jXSo8FWl";
@@ -225,9 +221,7 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_PUBLISHABLE_KEY
 );
 
-// ==========================================
-// 2. AUTHENTICATION
-// ==========================================
+// AUTHENTICATION
 
 let authMode = "login";
 
@@ -348,7 +342,6 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
   updateAuthUI(session);
 });
 
-// Check existing login session
 async function checkSession() {
   const { data, error } = await supabaseClient.auth.getSession();
 
@@ -362,9 +355,7 @@ async function checkSession() {
 
 checkSession();
 
-// ==========================================
-// 3. EXISTING AETHER AI GENERATOR
-// ==========================================
+// AI GENERATOR
 
 let currentTool = "caption";
 let remainingGenerations = null;
@@ -485,30 +476,23 @@ Make the content original, specific to the topic, well formatted and ready to us
   status.textContent = "";
 
   try {
-    
-const { data: { session }, error: sessionError } =
-  await supabaseClient.auth.getSession();
 
-if (sessionError || !session) {
-  throw new Error("Please log in again.");
-}
+    // Get the logged-in user's session ONCE.
+    const { data: { session }, error: sessionError } =
+      await supabaseClient.auth.getSession();
 
-const { data: { session }, error: sessionError } =
-  await supabaseClient.auth.getSession();
+    if (sessionError || !session) {
+      throw new Error("Please log in again.");
+    }
 
-if (sessionError || !session) {
-  throw new Error("Please log in again.");
-}
-
-const response = await fetch("/api/generate", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "Authorization": `Bearer ${session.access_token}`
-  },
-  body: JSON.stringify({ prompt })
-});
-
+    const response = await fetch("/api/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify({ prompt })
+    });
 
     let data = {};
 
@@ -567,9 +551,10 @@ function copyResult() {
     .then(() => alert("Content copied!"))
     .catch(() => alert("Please copy the text manually."));
 }
+
 </script>
 
 </body>
-</html>
+  </html>
 
 
