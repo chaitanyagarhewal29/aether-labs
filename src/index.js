@@ -13,7 +13,7 @@ export default {
       }
 
       try {
-        // 1. Check environment configuration
+        // 1. Check configuration
         const missing = [];
 
         if (!env.AI) missing.push("AI");
@@ -30,7 +30,7 @@ export default {
           );
         }
 
-        // 2. Validate login token
+        // 2. Verify login token
         const authorization = request.headers.get("Authorization");
 
         if (!authorization || !authorization.startsWith("Bearer ")) {
@@ -42,7 +42,6 @@ export default {
 
         const supabaseUrl = env.SUPABASE_URL.replace(/\/+$/, "");
 
-        // 3. Verify user with Supabase
         const authResponse = await fetch(
           `${supabaseUrl}/auth/v1/user`,
           {
@@ -63,14 +62,14 @@ export default {
 
         const user = await authResponse.json();
 
-        if (!user || !user.id) {
+        if (!user?.id) {
           return Response.json(
             { error: "User verification failed." },
             { status: 401 }
           );
         }
 
-        // 4. Read and validate prompt
+        // 3. Validate prompt
         let body;
 
         try {
@@ -86,7 +85,7 @@ export default {
 
         if (
           typeof prompt !== "string" ||
-          prompt.trim().length === 0 ||
+          !prompt.trim() ||
           prompt.length > 3000
         ) {
           return Response.json(
@@ -95,7 +94,7 @@ export default {
           );
         }
 
-        // 5. Calculate date using India timezone
+        // 4. India date
         const today = new Intl.DateTimeFormat("en-CA", {
           timeZone: "Asia/Kolkata",
           year: "numeric",
@@ -103,7 +102,7 @@ export default {
           day: "2-digit"
         }).format(new Date());
 
-        // 6. Check per-user daily limit
+        // 5. Daily usage limit
         const key = `user:${user.id}:${today}`;
         const used = Number(await env.USAGE.get(key) || 0);
 
@@ -117,7 +116,7 @@ export default {
           );
         }
 
-        // 7. Generate content using Cloudflare AI
+        // 6. Generate with Cloudflare AI
         const aiResponse = await env.AI.run(
           "@cf/google/gemma-4-26b-a4b-it",
           {
@@ -135,38 +134,72 @@ export default {
             chat_template_kwargs: {
               enable_thinking: false
             },
-            max_tokens: 1000
+            max_completion_tokens: 1000
           }
         );
 
-        const result =
-          aiResponse?.response ||
-          aiResponse?.output ||
+        // 7. Extract text from supported response formats
+        let result =
+          aiResponse?.response ??
+          aiResponse?.output ??
+          aiResponse?.choices?.[0]?.message?.content ??
+          aiResponse?.result?.response ??
+          aiResponse?.result?.output ??
+          aiResponse?.result?.choices?.[0]?.message?.content ??
+          aiResponse?.output_text ??
           null;
 
+        if (Array.isArray(result)) {
+          result = result
+            .map(item =>
+              typeof item === "string"
+                ? item
+                : item?.text || ""
+            )
+            .filter(Boolean)
+            .join("\n");
+        }
+
+        if (result && typeof result === "object") {
+          result = result.content || JSON.stringify(result);
+        }
+
+        if (typeof result === "string") {
+          result = result.trim();
+        }
+
         if (!result) {
-          console.error("Unexpected AI response:", aiResponse);
+          const receivedFields =
+            aiResponse && typeof aiResponse === "object"
+              ? Object.keys(aiResponse).join(", ")
+              : typeof aiResponse;
+
+          console.error(
+            "AETHER unexpected AI response:",
+            JSON.stringify(aiResponse)
+          );
 
           return Response.json(
-            { error: "AI could not generate content. Please try again." },
+            {
+              error:
+                "AI response format unexpected. Received fields: " +
+                (receivedFields || "none")
+            },
             { status: 502 }
           );
         }
 
-        // 8. Save usage after successful generation
+        // 8. Save usage only after successful generation
         const newUsed = used + 1;
 
         await env.USAGE.put(key, String(newUsed), {
           expirationTtl: 172800
         });
 
-        // 9. Return generated content
+        // 9. Return content
         return Response.json({
           success: true,
-          result:
-            typeof result === "string"
-              ? result
-              : JSON.stringify(result),
+          result: result,
           remaining: Math.max(0, 10 - newUsed)
         });
 
@@ -175,14 +208,15 @@ export default {
 
         return Response.json(
           {
-            error: "Something went wrong. Please try again."
+            error: "AI request failed. Please try again.",
+            debugMessage: error?.message || "Unknown error"
           },
           { status: 500 }
         );
       }
     }
 
-    // 10. Serve website files
+    // 10. Serve website
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
