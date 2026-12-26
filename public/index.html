@@ -447,7 +447,25 @@ function renderHistory() {
         .then(() => alert("Content copied!"))
         .catch(() => alert("Please copy manually."));
     };
+const favorite = document.createElement("button");
 
+favorite.textContent = item.favorite ? "★ Favorited" : "☆ Favorite";
+
+favorite.style.cssText =
+  "margin:12px 0 0 8px;padding:8px 13px;background:#fff;border:1px solid #ddd;border-radius:6px;cursor:pointer;";
+
+favorite.onclick = () => {
+  const history = getHistory();
+
+  const updated = history.map(entry =>
+    entry.id === item.id
+      ? { ...entry, favorite: !entry.favorite }
+      : entry
+  );
+
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
+  renderHistory();
+};
     const remove = document.createElement("button");
     remove.textContent = "Delete";
     remove.style.cssText =
@@ -455,7 +473,7 @@ function renderHistory() {
 
     remove.onclick = () => deleteHistoryItem(item.id);
 
-    card.append(heading, date, content, copy, remove);
+    card.append(heading, date, content, copy, favorite, remove);
     container.appendChild(card);
   });
 }
