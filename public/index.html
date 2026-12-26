@@ -363,6 +363,7 @@ function updateAuthUI(session) {
   document.getElementById("dashboardEmail").textContent =
     loggedIn ? session.user.email : "Not logged in";
 if (loggedIn) renderHistory();
+ if (loggedIn) renderFavorites(); 
   if (!loggedIn) {
     document.getElementById("authPassword").value = "";
   }
