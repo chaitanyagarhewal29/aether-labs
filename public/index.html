@@ -478,6 +478,7 @@ favorite.onclick = () => {
 
   localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
   renderHistory();
+  renderFavorites();
 };
     const remove = document.createElement("button");
     remove.textContent = "Delete";
