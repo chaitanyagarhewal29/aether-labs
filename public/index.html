@@ -374,6 +374,106 @@ checkSession();
 
 // AI GENERATOR
 
+  
+const HISTORY_KEY = "aether_content_history";
+
+function getHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveToHistory(tool, topic, content) {
+  const history = getHistory();
+
+  history.unshift({
+    id: Date.now(),
+    tool,
+    topic,
+    content,
+    date: new Date().toLocaleString()
+  });
+
+  localStorage.setItem(
+    HISTORY_KEY,
+    JSON.stringify(history.slice(0, 50))
+  );
+
+  renderHistory();
+}
+
+function renderHistory() {
+  const container = document.getElementById("historyList");
+  const history = getHistory();
+
+  if (!container) return;
+
+  if (history.length === 0) {
+    container.innerHTML =
+      '<p style="color:#777;font-size:13px;">No generated content yet.</p>';
+    return;
+  }
+
+  container.innerHTML = "";
+
+  history.forEach(item => {
+    const card = document.createElement("div");
+
+    card.style.cssText =
+      "background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:15px;margin-bottom:12px;";
+
+    const heading = document.createElement("h3");
+    heading.textContent = item.topic + " · " + item.tool;
+    heading.style.fontSize = "14px";
+
+    const date = document.createElement("p");
+    date.textContent = item.date;
+    date.style.cssText = "font-size:11px;color:#888;margin:7px 0;";
+
+    const content = document.createElement("p");
+    content.textContent = item.content;
+    content.style.cssText =
+      "font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;";
+
+    const copy = document.createElement("button");
+    copy.textContent = "Copy";
+    copy.style.cssText =
+      "margin-top:12px;padding:8px 13px;background:#111;color:white;border:0;border-radius:6px;cursor:pointer;";
+
+    copy.onclick = () => {
+      navigator.clipboard.writeText(item.content)
+        .then(() => alert("Content copied!"))
+        .catch(() => alert("Please copy manually."));
+    };
+
+    const remove = document.createElement("button");
+    remove.textContent = "Delete";
+    remove.style.cssText =
+      "margin:12px 0 0 8px;padding:8px 13px;background:white;border:1px solid #ddd;border-radius:6px;cursor:pointer;";
+
+    remove.onclick = () => deleteHistoryItem(item.id);
+
+    card.append(heading, date, content, copy, remove);
+    container.appendChild(card);
+  });
+}
+
+function deleteHistoryItem(id) {
+  const history = getHistory().filter(item => item.id !== id);
+
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  renderHistory();
+}
+
+function clearHistory() {
+  if (!confirm("Delete all saved content history?")) return;
+
+  localStorage.removeItem(HISTORY_KEY);
+  renderHistory();
+}
+
 let currentTool = "caption";
 let remainingGenerations = null;
 
