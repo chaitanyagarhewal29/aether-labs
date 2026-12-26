@@ -636,7 +636,9 @@ Make the content original, specific to the topic, well formatted and ready to us
     }
 
     resultBox.textContent = data.result || "No response received.";
-
+if (data.result) {
+  saveToHistory(currentTool, topic, data.result);
+}
     status.textContent =
       typeof data.remaining === "number"
         ? `Content generated successfully! ${data.remaining} generations remaining today.`
