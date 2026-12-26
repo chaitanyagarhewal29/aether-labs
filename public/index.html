@@ -490,7 +490,55 @@ favorite.onclick = () => {
     container.appendChild(card);
   });
 }
+function renderFavorites() {
+  const container = document.getElementById("favoritesList");
+  const favorites = getHistory().filter(item => item.favorite);
 
+  if (!container) return;
+
+  if (favorites.length === 0) {
+    container.innerHTML =
+      '<p style="color:#777;font-size:13px;">No favorite content yet.</p>';
+    return;
+  }
+
+  container.innerHTML = "";
+
+  favorites.forEach(item => {
+    const card = document.createElement("div");
+
+    card.style.cssText =
+      "background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:15px;margin-bottom:12px;";
+
+    const heading = document.createElement("h3");
+    heading.textContent = item.topic + " · " + item.tool;
+
+    const content = document.createElement("p");
+    content.textContent = item.content;
+    content.style.cssText =
+      "font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;";
+
+    const remove = document.createElement("button");
+    remove.textContent = "★ Remove Favorite";
+    remove.style.cssText =
+      "margin-top:12px;padding:8px 13px;background:#fff;border:1px solid #ddd;border-radius:6px;";
+
+    remove.onclick = () => {
+      const history = getHistory().map(entry =>
+        entry.id === item.id
+          ? { ...entry, favorite: false }
+          : entry
+      );
+
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      renderHistory();
+      renderFavorites();
+    };
+
+    card.append(heading, content, remove);
+    container.appendChild(card);
+  });
+}
 function deleteHistoryItem(id) {
   const history = getHistory().filter(item => item.id !== id);
 
